@@ -1,0 +1,46 @@
+# Fichier d'ATLAS-Releases : .github/workflows/publier.yml
+# Un seul declencheur : Actions > Publier une version > Run workflow. Ni envoi de fichiers, ni
+# horaire, ni etiquette ne le lance.
+name: Publier une version
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Vide : la version en attente la plus recente. Aucune en attente : simple controle"
+        required: false
+permissions: {}
+concurrency: publication
+jobs:
+  publier:
+    # Seulement le proprietaire, et seulement la version de ce fichier qui est dans main
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write       # creer la publication et son etiquette : GitHub n'a pas plus etroit
+    steps:
+      - name: Recuperer la version en attente (lecture publique, sans jeton)
+        shell: bash
+        env:
+          SITE: https://github.com/${{ github.repository }}
+          REVISION: ${{ github.sha }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          git clone -q --single-branch --branch main "$SITE" code
+          git -C code checkout -q "$REVISION"
+          mkdir paquets
+          if [ -z "$VERSION" ]; then
+            VERSION=$(git ls-remote --heads "$SITE" 'refs/heads/prete/v*' | sed 's|.*/prete/v||' | sort -V | tail -n 1)
+          fi
+          if [ -n "$VERSION" ]; then
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Numero de version invalide"; exit 1; }
+            git clone -q --depth 1 --branch "prete/v$VERSION" "$SITE" paquets
+          fi
+          echo "$VERSION" > version.txt
+      - name: Controler, envoyer en brouillon, relire, rendre public
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+        run: python3 code/outils/mettre_en_ligne.py "$(cat version.txt)" paquets "$DEPOT"

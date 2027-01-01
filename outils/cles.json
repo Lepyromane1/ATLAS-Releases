@@ -1,0 +1,13 @@
+{
+  "adresse": "https://github.com/Lepyromane1/ATLAS-Releases/releases/latest/download/",
+  "cles": [
+    {
+      "nom": "principale",
+      "publique": "C3NluhSvmZWtfenEvUdN1YB6k5ja0dbgwD+igh5cZ1c="
+    },
+    {
+      "nom": "secours",
+      "publique": "dRMNWNKdxvHaBv0lgZ2dvBlz0lh+Y27mBazAkDf8nEM="
+    }
+  ]
+}
