@@ -38,7 +38,7 @@ def content(data: bytes, keys: list) -> dict:
     inside = base64.b64decode(envelope["contenu"], validate=True)
     if not any(_signed(CONTEXT + inside, base64.b64decode(s["valeur"]), base64.b64decode(k))
                for s in envelope["signatures"] for k in keys):
-        raise depot.DepotError("la liste n'est pas signee par une cle d'ATLAS")
+        raise depot.DepotError("la liste n'est pas signee par une cle de THÉMIS")
     return json.loads(inside)
 
 
@@ -65,7 +65,7 @@ def examine(folder: Path, version: str, keys: list) -> tuple[dict, dict]:
 def notes(version: str, releases: list) -> str:
     """Texte de la page, tire de la liste signee."""
     mine = [r for r in releases if r["version"] == version]
-    said = [f"## ATLAS {version} ({mine[0]['date']})\n"]
+    said = [f"## THÉMIS {version} ({mine[0]['date']})\n"]
     for language in ("fr", "en"):
         said += [f"- {x}" for x in mine[0]["nouveautes"].get(language, [])] + [""]
     said += [f"`{r['fichier']}` : {r['taille'] / 1024**2:.1f} Mo, SHA-256 `{r['sha256']}`  "
@@ -85,7 +85,7 @@ def run(version: str, folder: Path, to: depot.Depot, keys: list, pause=3.0) -> N
             last = max((r["version"] for r in before["versions"]), key=number)
             if not {(last, "windows"), (last, "android")} <= kept:
                 raise depot.DepotError(f"la liste oublie la version precedente, {last}")
-        to.start(f"ATLAS {version}", notes(version, index["versions"]))
+        to.start(f"THÉMIS {version}", notes(version, index["versions"]))
         for name, sha256 in files.items():
             with open(folder / name, "rb") as f:
                 to.put(name, f, (folder / name).stat().st_size, sha256)
