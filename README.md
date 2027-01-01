@@ -2,7 +2,9 @@
 
 Ce dépôt ne sert qu'à distribuer les mises à jour d'**ATLAS** pour Windows 10 et Android. Il ne contient ni code source ni clé privée.
 
-**Les fichiers sont dans la publication [`versions`](../../releases/tag/versions).**
+**[Dernière version](../../releases/latest)** · [Toutes les versions](../../releases)
+
+Chaque version a sa propre étiquette : `v0.29.1`, puis `v0.29.2`… Une version publiée ne change plus.
 
 | Fichier | Rôle |
 |---|---|
